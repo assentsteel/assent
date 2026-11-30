@@ -1,17 +1,12 @@
 import mongoose from "mongoose";
+import seoSchema from "./Seo";
 
 const GlobalPresenceEuropeSchema = new mongoose.Schema({
-    metaTitle:{
+    seo: {
+        type: seoSchema,
+    },
+    h1Title:{
         type:String,
-    },
-    metaDescription:{
-        type:String,
-    },
-    ogType:{
-        type:String
-    },
-    ogImage:{
-        type:String
     },
     firstSection:{
         title:{

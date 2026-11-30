@@ -1383,6 +1383,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/steel-engineering-services",
+        destination: "/structural-steel-engineering-services",
+        permanent: true,
+      },
+      {
         source: "/services-fabrication",
         destination: "/steel-fabrication-services",
         permanent: true,
@@ -2087,6 +2092,16 @@ const nextConfig: NextConfig = {
       {
         source: "/news/oil-gas-project-germany",
         destination: "/news",
+        permanent: true,
+      },
+      {
+        source: "/index",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/news/www.assentsteel.com",
+        destination: "/",
         permanent: true,
       },
     ];

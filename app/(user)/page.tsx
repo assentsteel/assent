@@ -3,17 +3,35 @@ import Index from "../component/home/Index";
 import { Metadata } from "next";
 import { getAllNews } from "@/lib/services/news.service";
 import { getAllProjects } from "@/lib/services/project.service";
- 
- 
-export async function generateMetadata(): Promise<Metadata> {
-  const response = await fetch(`${process.env.BASE_URL}/api/admin/home`, { next: { revalidate: 60 } });
-  const data = await response.json();
 
-  const metadataTitle = data?.data?.metaTitle || "Assent";
+const parseSeoSchema = (schema?: string) => {
+  if (!schema) return null;
+
+  try {
+    const trimmedSchema = schema.trim();
+
+    if (!trimmedSchema) return null;
+
+    const scriptMatch = trimmedSchema.match(
+      /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i
+    );
+
+    const schemaContent = scriptMatch?.[1]?.trim() || trimmedSchema;
+    return JSON.parse(schemaContent);
+  } catch (error) {
+    console.error("Invalid home seoSchema JSON-LD", error);
+    return null;
+  }
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getHome();
+
+  const metadataTitle = data?.seo?.metaTitle || "Assent";
   const metadataDescription =
-    data?.data?.metaDescription || "Assent";
-    const ogImage = data?.data?.ogImage
-    const ogType = data?.data?.ogType || "website" || "website"
+    data?.seo?.metaDescription || "Assent";
+    const ogImage = data?.seo?.ogImage || ""
+    const ogType = (data?.seo?.ogType || "website") as "website";
 
   return {
     title: metadataTitle,
@@ -39,17 +57,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+
 export default async function Home() {
- 
-    // const response = await fetch(`${process.env.BASE_URL}/api/admin/home`, { next: { revalidate: 60 } });
-    // const newsResponse = await fetch(`${process.env.BASE_URL}/api/admin/news`, { next: { revalidate: 60 } });
-    // const projResponse = await fetch(`${process.env.BASE_URL}/api/admin/projects`, { next: { revalidate: 60 } });
-    // const data = await response.json();
     const home = await getHome()
     const newsData = await getAllNews();
     const projData = await getAllProjects();
+    const customSchema = parseSeoSchema(home?.seo?.schema);
   return (
     <>
+      {customSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(customSchema) }}
+        />
+      )}
      <Index data={home} newsData={newsData}  projData={projData}/>
     </>
   );
