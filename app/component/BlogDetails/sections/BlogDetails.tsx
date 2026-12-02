@@ -49,6 +49,7 @@ const BlogDetails = ({ data }: { data: Bogs }) => {
   useEffect(() => {
     handleFetchProjects();
   }, []);
+
   // console.log(data)
 
   const containerRef = useRef(null);
