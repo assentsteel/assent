@@ -12,7 +12,10 @@ import { Blogs } from '@/public/types/Common';
 const MoreBlogs = ({ data, id }: { data: Blogs | undefined, id: number }) => {
   const containerRef = useRef(null);
   console.log(data);
-  const filteredBlogs = data?.blogs?.filter((item) => item._id !== id);
+  const filteredBlogs = data?.blogs
+    ?.filter((item) => item._id !== id)
+    .sort((a, b) => new Date(b.date ?? b.createdAt).getTime() - new Date(a.date ?? a.createdAt).getTime())
+    .slice(0, 4);
   useEffect(() => {
     if (containerRef.current) {
       gsap.from(containerRef.current, {
@@ -32,7 +35,7 @@ const MoreBlogs = ({ data, id }: { data: Blogs | undefined, id: number }) => {
   if (!filteredBlogs) return null;  // Return null if data is undefined
 
   return (
-    <section className="pb-[50px] md:pb-[70px] xl:pb-[100px] overflow-hidden relative ">
+    <section className="pb-[50px] md:pb-[70px] xl:pb-[100px] overflow-hidden relative">
       <div >
 
         <div className=" ">
@@ -94,7 +97,9 @@ const MoreBlogs = ({ data, id }: { data: Blogs | undefined, id: number }) => {
             </div>
           ))}
         </div>
-
+        <Link href="/blogs" className="inline-flex items-center justify-center border-b border-secondary pb-2 text-xs font-medium uppercase text-black">
+          Show More
+        </Link>
       </div>
     </section>
   );
